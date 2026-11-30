@@ -92,8 +92,9 @@
   function configuracoes() {
     const [, atualizar] = React.useReducer(valor => valor + 1, 0);
     const [status, definirstatus] = React.useState('');
-    const { ScrollView, View, Text, TextInput, Pressable, Switch } = ReactNative;
+    const { ScrollView, View, Text, Pressable, Switch } = ReactNative;
     const criar = React.createElement;
+    const entrada = api.metro.findByProps('TextInput')?.TextInput;
     const definir = (chave, valor) => {
       storage[chave] = valor;
       atualizar();
@@ -125,13 +126,12 @@
       criar(
         View,
         { key: chave },
-        rotulo(nome),
-        criar(TextInput, {
+        criar(entrada, {
+          label: nome,
           value: String(storage[chave] ?? ''),
-          onChangeText: valor => definir(chave, valor),
+          onChange: valor => definir(chave, valor),
           placeholder,
           autoCapitalize: 'none',
-          style: { backgroundColor: '#333', color: '#fff', padding: 10, borderRadius: 8 },
         }),
       );
     const campos = {
