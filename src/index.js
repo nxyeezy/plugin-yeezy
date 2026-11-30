@@ -95,6 +95,7 @@
     const { ScrollView, View, Text, Pressable, Switch } = ReactNative;
     const criar = React.createElement;
     const entrada = api.metro.findByProps('TextInput')?.TextInput;
+    const seletor = api.metro.findByProps('CompatSegmentedControl')?.CompatSegmentedControl;
     const definir = (chave, valor) => {
       storage[chave] = valor;
       atualizar();
@@ -102,26 +103,11 @@
     const rotulo = texto =>
       criar(Text, { style: { color: '#aaa', marginTop: 14, marginBottom: 6 } }, texto);
     const opcoes = (chave, lista) =>
-      criar(
-        View,
-        { style: { flexDirection: 'row', flexWrap: 'wrap' } },
-        ...lista.map(([nome, valor]) =>
-          criar(
-            Pressable,
-            {
-              key: valor,
-              onPress: () => definir(chave, valor),
-              style: {
-                padding: 10,
-                margin: 3,
-                borderRadius: 8,
-                backgroundColor: storage[chave] === valor ? '#5865f2' : '#444',
-              },
-            },
-            criar(Text, { style: { color: '#fff' } }, nome),
-          ),
-        ),
-      );
+      criar(seletor, {
+        values: lista.map(([nome]) => nome),
+        selectedSegmentIndex: Math.max(0, lista.findIndex(([, valor]) => storage[chave] === valor)),
+        onValueChange: indice => definir(chave, lista[indice][1]),
+      });
     const campo = (chave, nome, placeholder) =>
       criar(
         View,
