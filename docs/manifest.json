@@ -1,0 +1,12 @@
+{
+  "name": "yeezyRPC",
+  "description": "Rich Presence personalizado com seleção experimental de plataforma",
+  "authors": [
+    {
+      "name": "yeezy",
+      "id": "yeezyRPC"
+    }
+  ],
+  "main": "index.js",
+  "hash": "62ee2c751374f7ec446d83905351a14fa6a12fc70553bf789816641a4fdbbb92"
+}
