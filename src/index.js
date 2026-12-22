@@ -9,6 +9,7 @@
   const http = findByProps('getAPIBaseURL', 'get');
   const padrao = {
     name: 'yeezyRPC',
+    servicePreset: '',
     type: '0',
     platform: '',
     details: '',
@@ -102,6 +103,18 @@
       storage[chave] = valor;
       atualizar();
     };
+    const definirServico = valor => {
+      const servicos = {
+        spotify: { name: 'Spotify', type: '2', largeImage: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Spotify_icon.svg', largeText: 'Spotify' },
+        youtube: { name: 'YouTube', type: '3', largeImage: 'https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg', largeText: 'YouTube' },
+        steam: { name: 'Steam', type: '0', largeImage: 'https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg', largeText: 'Steam' },
+      };
+      storage.servicePreset = valor;
+      if (servicos[valor]) {
+        Object.assign(storage, servicos[valor]);
+      }
+      atualizar();
+    };
     const rotulo = texto =>
       criar(Text, { style: { color: '#aaa', marginTop: 14, marginBottom: 6 } }, texto);
     const opcoes = (chave, lista) =>
@@ -109,7 +122,8 @@
         ? criar(seletor, {
             values: lista.map(([nome]) => nome),
             selectedSegmentIndex: Math.max(0, lista.findIndex(([, valor]) => storage[chave] === valor)),
-            onValueChange: indice => definir(chave, lista[indice][1]),
+            onValueChange: indice =>
+              chave === 'servicePreset' ? definirServico(lista[indice][1]) : definir(chave, lista[indice][1]),
           })
         : criar(
             View,
@@ -119,7 +133,8 @@
                 Pressable,
                 {
                   key: valor,
-                  onPress: () => definir(chave, valor),
+                  onPress: () =>
+                    chave === 'servicePreset' ? definirServico(valor) : definir(chave, valor),
                   style: {
                     padding: 10,
                     margin: 3,
@@ -161,6 +176,13 @@
     return criar(
       ScrollView,
       { contentContainerStyle: { padding: 16 } },
+      rotulo('Serviço experimental, aplica nome, tipo e ícone'),
+      opcoes('servicePreset', [
+        ['Personalizado', ''],
+        ['Spotify', 'spotify'],
+        ['YouTube', 'youtube'],
+        ['Steam', 'steam'],
+      ]),
       rotulo('Tipo de atividade'),
       opcoes('type', [
         ['Jogando', '0'],
