@@ -19,6 +19,8 @@
     smallImage: '',
     smallText: '',
     showElapsed: true,
+    keepElapsed: false,
+    elapsedStartedAt: 0,
     button1Text: '',
     button1Url: '',
     button2Text: '',
@@ -176,15 +178,24 @@
         ['PS4', 'ps4'],
         ['PS5', 'ps5'],
         ['Xbox', 'xbox'],
-        ['Spotify', 'spotify'],
-        ['YouTube', 'youtube'],
-        ['Steam', 'steam'],
       ]),
       ...Object.entries(campos).map(([chave, item]) => campo(chave, item[0], item[1])),
       rotulo('Mostrar tempo decorrido'),
       criar(Switch, {
         value: storage.showElapsed,
         onValueChange: valor => definir('showElapsed', valor),
+      }),
+      rotulo('Continuar cronômetro após reabrir o Discord'),
+      criar(Switch, {
+        value: storage.keepElapsed,
+        onValueChange: valor => {
+          storage.keepElapsed = valor;
+          publicar.inicio = valor && Number(storage.elapsedStartedAt)
+            ? Number(storage.elapsedStartedAt)
+            : Date.now();
+          storage.elapsedStartedAt = publicar.inicio;
+          atualizar();
+        },
       }),
       criar(
         Pressable,
@@ -205,7 +216,10 @@
   }
 
   publicar.versao = 0;
-  publicar.inicio = Date.now();
+  publicar.inicio = storage.keepElapsed && Number(storage.elapsedStartedAt)
+    ? Number(storage.elapsedStartedAt)
+    : Date.now();
+  storage.elapsedStartedAt = publicar.inicio;
   publicar.timer = undefined;
   publicar.observar = undefined;
 
