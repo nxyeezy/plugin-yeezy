@@ -13,7 +13,7 @@ https://nxyeezy.github.io/plugin-yeezy/
 ## Recursos
 
 * Tipos de atividade, nome, detalhes e estado personalizados
-* Presets experimentais para imitar Spotify, YouTube e Steam com nome, tipo e ícone
+* Busca de jogos no catálogo do Discord para preencher nome e Application ID
 * Imagens por URL ou asset ID, com textos alternativos
 * Cronômetro opcional com continuidade após reabrir o Discord e até dois botões com links
 * Opções experimentais de plataforma: Desktop, Android, iOS, Samsung, PS4, PS5 e Xbox

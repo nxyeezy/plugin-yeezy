@@ -9,7 +9,6 @@
   const http = findByProps('getAPIBaseURL', 'get');
   const padrao = {
     name: 'yeezyRPC',
-    servicePreset: '',
     type: '0',
     platform: '',
     details: '',
@@ -95,6 +94,9 @@
   function configuracoes() {
     const [, atualizar] = React.useReducer(valor => valor + 1, 0);
     const [status, definirstatus] = React.useState('');
+    const [buscaJogo, definirBuscaJogo] = React.useState('');
+    const [jogos, definirJogos] = React.useState([]);
+    const [erroJogos, definirErroJogos] = React.useState('');
     const { ScrollView, View, Text, Pressable, Switch } = ReactNative;
     const criar = React.createElement;
     const entrada = api.metro.findByProps('TextInput')?.TextInput ?? ReactNative.TextInput;
@@ -103,16 +105,26 @@
       storage[chave] = valor;
       atualizar();
     };
-    const definirServico = valor => {
-      const servicos = {
-        spotify: { name: 'Spotify', type: '2', largeImage: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Spotify_icon.svg', largeText: 'Spotify' },
-        youtube: { name: 'YouTube', type: '3', largeImage: 'https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg', largeText: 'YouTube' },
-        steam: { name: 'Steam', type: '0', largeImage: 'https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg', largeText: 'Steam' },
-      };
-      storage.servicePreset = valor;
-      if (servicos[valor]) {
-        Object.assign(storage, servicos[valor]);
+    const carregarJogos = async () => {
+      if (jogos.length) return;
+      if (!http?.get) {
+        definirErroJogos('Catálogo de jogos indisponível neste cliente.');
+        return;
       }
+      try {
+        const resposta = await http.get({ url: '/applications/detectable' });
+        const lista = resposta?.body ?? resposta;
+        if (!Array.isArray(lista)) throw new Error('Resposta inválida do catálogo.');
+        definirJogos(lista.filter(jogo => jogo?.id && jogo?.name));
+        definirErroJogos('');
+      } catch (erro) {
+        definirErroJogos(String(erro?.message ?? 'Não foi possível carregar os jogos.'));
+      }
+    };
+    const escolherJogo = jogo => {
+      storage.name = jogo.name;
+      storage.appId = String(jogo.id);
+      definirBuscaJogo('');
       atualizar();
     };
     const rotulo = texto =>
@@ -176,13 +188,26 @@
     return criar(
       ScrollView,
       { contentContainerStyle: { padding: 16 } },
-      rotulo('Serviço experimental, aplica nome, tipo e ícone'),
-      opcoes('servicePreset', [
-        ['Personalizado', ''],
-        ['Spotify', 'spotify'],
-        ['YouTube', 'youtube'],
-        ['Steam', 'steam'],
-      ]),
+      rotulo('Buscar jogo no catálogo do Discord'),
+      criar(entrada, {
+        label: 'Nome do jogo',
+        value: buscaJogo,
+        onChange: valor => {
+          definirBuscaJogo(valor);
+          carregarJogos();
+        },
+        placeholder: 'Ex.: Minecraft',
+        autoCapitalize: 'none',
+      }),
+      ...jogos
+        .filter(jogo => jogo.name.toLowerCase().includes(buscaJogo.trim().toLowerCase()))
+        .slice(0, 8)
+        .map(jogo => criar(Pressable, {
+          key: jogo.id,
+          onPress: () => escolherJogo(jogo),
+          style: { padding: 10, marginTop: 4, borderRadius: 8, backgroundColor: '#333' },
+        }, criar(Text, { style: { color: '#fff' } }, jogo.name))),
+      erroJogos ? criar(Text, { style: { color: '#aaa', marginTop: 8 } }, erroJogos) : null,
       rotulo('Tipo de atividade'),
       opcoes('type', [
         ['Jogando', '0'],
