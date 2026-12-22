@@ -169,6 +169,10 @@
       rotulo('Plataforma experimental, pode ser ignorada pelo Discord'),
       opcoes('platform', [
         ['Padrão', ''],
+        ['Desktop', 'desktop'],
+        ['Android', 'android'],
+        ['iOS', 'ios'],
+        ['Samsung', 'samsung'],
         ['PS4', 'ps4'],
         ['PS5', 'ps5'],
         ['Xbox', 'xbox'],

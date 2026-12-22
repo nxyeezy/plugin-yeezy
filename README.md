@@ -15,6 +15,6 @@ https://nxyeezy.github.io/plugin-yeezy/
 * Tipos de atividade, nome, detalhes e estado personalizados
 * Imagens por URL ou asset ID, com textos alternativos
 * Cronômetro e até dois botões com links
-* Opções experimentais de plataforma: PS4, PS5 e Xbox
+* Opções experimentais de plataforma: Desktop, Android, iOS, Samsung, PS4, PS5 e Xbox
 
-A plataforma é mandava no payload da atividade, mas o Discord pode ignorar esse campo. A exibição do selo de plataforma não é garantida.
+A plataforma é enviada no payload da atividade, mas o Discord pode ignorar esse campo. A exibição do selo de plataforma não é garantida. Spotify, YouTube e Steam podem ser usados no nome, nos detalhes, no estado e nas imagens da atividade, mas não são plataformas reconhecidas nesse campo.
